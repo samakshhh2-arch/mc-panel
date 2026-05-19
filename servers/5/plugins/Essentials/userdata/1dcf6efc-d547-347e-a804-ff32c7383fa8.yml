@@ -1,0 +1,38 @@
+teleportenabled: true
+teleportauto: false
+godmode: false
+muted: false
+jailed: false
+ip-address: 127.58.4.107
+afk: false
+socialspy: false
+npc: false
+powertoolsenabled: true
+accepting-pay: true
+baltop-exempt: false
+timestamps:
+  lastteleport: 0
+  lastheal: 0
+  mute: 0
+  jail: 0
+  onlinejail: 0
+  logout: 1779099735523
+  login: 1779099690882
+money: '0'
+last-account-name: Krash_xd
+lastlocation:
+  world: e931a9f5-0c32-418a-abc2-868697c306e4
+  world-name: world
+  x: 0.0
+  y: 100.0
+  z: 0.0
+  yaw: 0.0
+  pitch: 0.0
+logoutlocation:
+  world: e931a9f5-0c32-418a-abc2-868697c306e4
+  world-name: world
+  x: -2.8454937284859914
+  y: 99.0
+  z: -36.62384451340968
+  yaw: -18.77836799621582
+  pitch: 14.611119270324707

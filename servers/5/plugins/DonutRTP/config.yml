@@ -1,0 +1,80 @@
+# DonutRTP Plugin Settings
+
+# --- Teleportation Settings ---
+teleportation:
+  # Cooldown time (in seconds) after a successful teleport.
+  command-cooldown: 60
+
+  # Countdown time (in seconds) before teleporting. Player cannot move.
+  countdown: 5
+
+# --- Distance Settings ---
+distance:
+  # Minimum distance (in blocks) from 0,0.
+  min-distance: 1000
+
+  # Maximum distance (in blocks) from 0,0.
+  max-distance: 10000
+
+  # The Nether has coordinates scaled by 8. Set to 'true' to scale the distance for the Nether.
+  scale-nether-coords: true
+
+# --- Optimization Settings ---
+optimization:
+  # The maximum number of times the plugin will try to find a safe location before giving up.
+  teleport-retries: 40
+
+# --- GUI Settings ---
+gui-settings:
+  # The title of the /rtp inventory.
+  title: "&d&lRandom Teleport"
+  # The size of the inventory (must be a multiple of 9, e.g., 9, 18, 27, 36, 45, 54).
+  size: 27
+
+# --- GUI Items ---
+# Define all items that appear in the GUI.
+# You can add, remove, or change any item here.
+gui-items:
+  # This is a unique key for the item. "overworld"
+  overworld:
+    enabled: true
+    slot: 11
+    world: "world"
+    material: "GRASS_BLOCK"
+    message-path: "gui.overworld" # Path in messages.yml
+
+  # This is the key "nether"
+  nether:
+    enabled: true
+    slot: 13
+    world: "world_nether"
+    material: "NETHERRACK"
+    message-path: "gui.nether"
+
+  # This is the key "the_end"
+  the_end:
+    enabled: true # This world will not appear in the GUI
+    slot: 15
+    world: "world_the_end"
+    material: "END_STONE"
+    message-path: "gui.the_end"
+
+# --- Sounds ---
+# A full list of sounds can be found here: https://jd.papermc.io/paper/1.20/org/bukkit/Sound.html
+sounds:
+  gui-click:
+    name: "UI_BUTTON_CLICK"
+    volume: 1.0
+    pitch: 1.0
+  countdown-tick:
+    name: "BLOCK_NOTE_BLOCK_HAT"
+    volume: 1.0
+    pitch: 1.0
+  teleport-success:
+    name: "ENTITY_ENDERMAN_TELEPORT"
+    volume: 1.0
+    pitch: 1.0
+  teleport-cancel:
+    name: "ENTITY_VILLAGER_NO"
+    volume: 1.0
+    pitch: 1.0

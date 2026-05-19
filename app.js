@@ -1,5 +1,5 @@
 // ================================================
-// Minecraft Server Panel - Consolidated App.js
+// RIFT PANEL - Advanced Server Management
 // ================================================
 // Dependencies
 const express = require('express');
@@ -44,7 +44,7 @@ app.use((req, res, next) => {
     next();
 });
 // Configuration
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 5000;
 const DATA_DIR = __dirname;
 const DB_PATH = path.join(DATA_DIR, 'database.db');
 const SERVERS_DIR = path.join(DATA_DIR, 'servers');
@@ -58,6 +58,279 @@ global.serverProcesses = {};
 const serverStartTimes = {};
 const onlinePlayers = {};
 const serverLogWatchers = {};
+const serverConsoleLogs = {};   // in-memory ring buffer — last 500 lines per server
+const CONSOLE_BUFFER_MAX = 500;
+const serverStderrBuffer = {};  // accumulated stderr per server for crash detection
+
+// ── emitConsole ──────────────────────────────────────────────────────────────
+// Single function for every console line sent to a server's panel view.
+// It (1) buffers the line so reconnecting clients get a replay,
+//     (2) appends to a persistent console.log file,
+//     (3) pushes to all currently-connected WebSocket clients.
+function emitConsole(serverId, line) {
+  const text = line.endsWith('\n') ? line : line + '\n';
+  // 1 — buffer
+  if (!serverConsoleLogs[serverId]) serverConsoleLogs[serverId] = [];
+  serverConsoleLogs[serverId].push(text);
+  if (serverConsoleLogs[serverId].length > CONSOLE_BUFFER_MAX) {
+    serverConsoleLogs[serverId].shift();
+  }
+  // 2 — persist (sync append is fast enough for log lines; ignore errors)
+  try {
+    fs.appendFileSync(path.join(SERVERS_DIR, String(serverId), 'console.log'), text);
+  } catch {}
+  // 3 — push to connected sockets
+  io.to(`server:${serverId}`).emit('console', text);
+}
+
+// ================================================
+// STARTUP DIAGNOSTICS & CRASH DETECTION SYSTEM
+// ================================================
+
+// Known crash patterns — tested against full combined stderr+stdout text
+const CRASH_PATTERNS = [
+  {
+    pattern: /Address already in use|bind.*EADDRINUSE|EADDRINUSE|port.*already.*use/i,
+    category: 'Port Conflict',
+    reason: 'The port this server needs is already in use by another process.',
+    fix: 'Stop the conflicting process or change the server port in server.properties.',
+  },
+  {
+    pattern: /java\.lang\.OutOfMemoryError|Cannot allocate memory|GC overhead limit exceeded|Java heap space|heap space/i,
+    category: 'Out of Memory',
+    reason: 'The JVM ran out of memory during startup.',
+    fix: 'Increase the RAM allocation in server settings, or close other processes to free memory.',
+  },
+  {
+    pattern: /You need to agree to the EULA|eula\.txt|EULA/,
+    category: 'EULA Not Accepted',
+    reason: 'The Minecraft EULA has not been accepted.',
+    fix: 'The panel auto-creates eula.txt. Stop and restart the server — it will be fixed automatically.',
+  },
+  {
+    pattern: /Unrecognized VM option|Could not create the Java Virtual Machine|Error: Could not create|Unrecognized option/i,
+    category: 'Invalid JVM Flags',
+    reason: 'One or more JVM startup arguments are not supported by this Java version.',
+    fix: 'Check your custom startup arguments and remove unsupported flags.',
+  },
+  {
+    pattern: /UnsupportedClassVersionError|class file version|has been compiled by a more recent version/i,
+    category: 'Unsupported Java Version',
+    reason: 'The server JAR requires a newer Java version than what is installed.',
+    fix: 'Install a newer Java version. Minecraft 1.17+ needs Java 17. Minecraft 1.21+ needs Java 21.',
+  },
+  {
+    pattern: /invalid LOC|PKZIP|ZipException|zip.*END header|zip file|Bad zip|central directory/i,
+    category: 'Corrupted JAR',
+    reason: 'The server JAR file is corrupted or was downloaded incompletely.',
+    fix: 'Delete server.jar and re-download it from the panel or the official source.',
+  },
+  {
+    pattern: /Permission denied|EACCES|cannot open shared object.*No such|access denied/i,
+    category: 'Permission Denied',
+    reason: 'The server process cannot access a file or directory it needs.',
+    fix: 'Check permissions on the server directory. Run: chmod -R 755 <server-dir>',
+  },
+  {
+    pattern: /No space left on device|ENOSPC|disk.*full|no free space/i,
+    category: 'Disk Full',
+    reason: 'The disk has no space remaining.',
+    fix: 'Free up disk space before starting the server.',
+  },
+  {
+    pattern: /ClassNotFoundException|NoClassDefFoundError|java\.lang\.NoSuch/i,
+    category: 'Missing Libraries',
+    reason: 'A required Java class or library is missing from the server installation.',
+    fix: 'Re-run the Forge/Fabric/NeoForge installer, or re-download the server files completely.',
+  },
+  {
+    pattern: /net\.minecraftforge\.fml|FMLLoader|forge.*loading.*error|ForgeBootstrap|fml\.loading/i,
+    category: 'Forge Install Incomplete',
+    reason: 'Forge failed to initialize — the installation may be incomplete or version-mismatched.',
+    fix: 'Re-run the Forge installer and ensure the Minecraft version matches the Forge version.',
+  },
+  {
+    pattern: /net\.fabricmc|fabric-loader|knot.*error|FabricLoader|fabric.*failed/i,
+    category: 'Fabric Loader Error',
+    reason: 'Fabric failed to initialize.',
+    fix: 'Ensure fabric-server-launch.jar exists and matches the Minecraft version.',
+  },
+  {
+    pattern: /net\.neoforged|NeoForge.*error|neoforge.*loading/i,
+    category: 'NeoForge Install Incomplete',
+    reason: 'NeoForge failed to initialize.',
+    fix: 'Re-run the NeoForge installer and verify version compatibility.',
+  },
+  {
+    pattern: /Invalid maximum heap size|Invalid initial heap size|too small.*heap|Heap size/i,
+    category: 'Invalid Memory Arguments',
+    reason: 'The -Xms or -Xmx memory values are invalid or larger than available RAM.',
+    fix: 'Reduce the RAM allocation in server settings to a value your system supports.',
+  },
+  {
+    pattern: /# A fatal error has been detected|hs_err_pid|SIGSEGV|SIGBUS|Internal Error/,
+    category: 'JVM Native Crash',
+    reason: 'The JVM crashed at the native level — usually a driver, JDK bug, or hardware issue.',
+    fix: 'Check the hs_err_pid*.log file in the server directory for the native crash trace.',
+  },
+  {
+    pattern: /Too many open files|EMFILE/i,
+    category: 'File Descriptor Limit',
+    reason: 'The process hit the OS limit for simultaneously open files.',
+    fix: 'Increase the system file descriptor limit: ulimit -n 65536',
+  },
+  {
+    pattern: /FAILED TO BIND|Failed to bind|Can\'t keep up|Unable to bind/i,
+    category: 'Port Bind Failure',
+    reason: 'The server could not bind to its port — another process may be using it.',
+    fix: 'Stop any other server on the same port, or change the port in server.properties.',
+  },
+];
+
+// Scan stderr + stdout text and return the first matching crash entry
+function detectCrashReason(text) {
+  if (!text) return null;
+  for (const entry of CRASH_PATTERNS) {
+    if (entry.pattern.test(text)) {
+      const matchedLine = text.split('\n').find(l => entry.pattern.test(l));
+      return {
+        category: entry.category,
+        reason: entry.reason,
+        fix: entry.fix,
+        matchedLine: matchedLine ? matchedLine.trim() : null,
+      };
+    }
+  }
+  return null;
+}
+
+// Human-readable exit code / signal explanation
+function explainExitCode(code, signal) {
+  if (signal === 'SIGTERM') return 'Process received a graceful stop request (SIGTERM). This is normal for a clean shutdown.';
+  if (signal === 'SIGKILL') return 'Process was force-killed (SIGKILL) — it may have been unresponsive or stopped by the panel.';
+  if (signal === 'SIGINT')  return 'Process received an interrupt signal (SIGINT / Ctrl+C).';
+  switch (code) {
+    case 0:   return 'Clean exit — server shut down normally.';
+    case 1:   return 'General error (exit 1) — check the [JAVA STDERR] lines above for the specific cause.';
+    case 2:   return 'Misuse of shell command or startup script (exit 2).';
+    case 127: return 'Command not found (exit 127) — Java executable path is wrong or Java is not installed.';
+    case 130: return 'Terminated with Ctrl+C (exit 130).';
+    case 137: return 'Killed by OOM killer (exit 137 / SIGKILL) — the server used too much RAM and the OS killed it. Reduce RAM usage or allocate more.';
+    case 143: return 'Graceful termination requested (exit 143 / SIGTERM).';
+    default:
+      if (code > 128) return `Killed by OS signal ${code - 128} (exit code ${code}).`;
+      return `Exited with code ${code}.`;
+  }
+}
+
+// Check whether a TCP port is free on localhost
+function checkPortAvailable(port) {
+  return new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.once('error', () => resolve(false));
+    srv.once('listening', () => { srv.close(); resolve(true); });
+    srv.listen(port, '0.0.0.0');
+  });
+}
+
+// Scan crash-reports/, hs_err_pid*.log, and logs/latest.log and return
+// the most relevant recent content as a displayable string.
+async function collectCrashLogs(serverDir) {
+  const sections = [];
+
+  // 1. Minecraft crash-reports/
+  try {
+    const crashDir = path.join(serverDir, 'crash-reports');
+    if (fs.existsSync(crashDir)) {
+      const files = fs.readdirSync(crashDir)
+        .filter(f => f.endsWith('.txt') || f.endsWith('.log'))
+        .map(f => ({ name: f, mtime: fs.statSync(path.join(crashDir, f)).mtimeMs }))
+        .sort((a, b) => b.mtime - a.mtime);
+      if (files.length > 0) {
+        const content = fs.readFileSync(path.join(crashDir, files[0].name), 'utf8');
+        const lines = content.split('\n').slice(0, 50).join('\n');
+        sections.push(`── Crash Report: ${files[0].name} ──\n${lines}`);
+      }
+    }
+  } catch {}
+
+  // 2. JVM native crash: hs_err_pid*.log
+  try {
+    const jvmCrashes = fs.readdirSync(serverDir)
+      .filter(f => /^hs_err_pid\d+\.log$/.test(f))
+      .map(f => ({ name: f, mtime: fs.statSync(path.join(serverDir, f)).mtimeMs }))
+      .sort((a, b) => b.mtime - a.mtime);
+    if (jvmCrashes.length > 0) {
+      const content = fs.readFileSync(path.join(serverDir, jvmCrashes[0].name), 'utf8');
+      const lines = content.split('\n').slice(0, 30).join('\n');
+      sections.push(`── JVM Crash: ${jvmCrashes[0].name} ──\n${lines}`);
+    }
+  } catch {}
+
+  // 3. logs/latest.log — last 30 non-empty lines
+  try {
+    const latestLog = path.join(serverDir, 'logs', 'latest.log');
+    if (fs.existsSync(latestLog)) {
+      const content = fs.readFileSync(latestLog, 'utf8');
+      const tail = content.split('\n').filter(l => l.trim()).slice(-30).join('\n');
+      if (tail) sections.push(`── logs/latest.log (last 30 lines) ──\n${tail}`);
+    }
+  } catch {}
+
+  return sections.join('\n\n');
+}
+
+// Pre-startup validation — returns array of { fatal, msg, fix }
+async function validateBeforeStart(serverDir, server, installedVer, requiredVer, serverId) {
+  const issues = [];
+
+  // 1. Directory accessible
+  try {
+    fs.accessSync(serverDir, fs.constants.R_OK | fs.constants.W_OK);
+  } catch {
+    issues.push({ fatal: true, msg: `Server directory is not accessible: ${serverDir}`, fix: 'Check directory permissions.' });
+  }
+
+  // 2. Java version
+  if (installedVer === null) {
+    issues.push({ fatal: true, msg: 'Java not found or not executable.', fix: 'Install Java 21 from https://adoptium.net/ and ensure it is on your PATH.' });
+  } else if (installedVer < requiredVer) {
+    issues.push({ fatal: false, msg: `Java ${installedVer} installed but Minecraft ${server.version} requires Java ${requiredVer}+.`, fix: `Install Java ${requiredVer}+ from https://adoptium.net/` });
+  }
+
+  // 3. EULA — auto-fix silently
+  try {
+    const eulaPath = path.join(serverDir, 'eula.txt');
+    if (!fs.existsSync(eulaPath)) {
+      fs.writeFileSync(eulaPath, 'eula=true\n', 'utf8');
+      emitConsole(serverId, '[RIFT PANEL] eula.txt auto-created (eula=true)\n');
+    } else if (!fs.readFileSync(eulaPath, 'utf8').includes('eula=true')) {
+      fs.writeFileSync(eulaPath, 'eula=true\n', 'utf8');
+      emitConsole(serverId, '[RIFT PANEL] eula.txt updated to eula=true\n');
+    }
+  } catch {
+    issues.push({ fatal: true, msg: 'Cannot create or update eula.txt.', fix: 'Check write permissions on the server directory.' });
+  }
+
+  // 4. Port availability (skip bedrock/proxy types with their own port logic)
+  if (!['bedrock', 'nukkit'].includes(server.server_type) && server.port) {
+    const free = await checkPortAvailable(server.port);
+    if (!free) {
+      issues.push({ fatal: true, msg: `Port ${server.port} is already in use by another process.`, fix: 'Stop the conflicting server or change the port in server.properties.' });
+    }
+  }
+
+  // 5. Available RAM warning
+  try {
+    const freeMb = os.freemem() / (1024 * 1024);
+    const requestedMb = parseInt(server.ram) || 1024;
+    if (freeMb < requestedMb * 0.8) {
+      issues.push({ fatal: false, msg: `Low system RAM: ${Math.round(freeMb)} MB free, server requests ${requestedMb} MB.`, fix: 'Close other processes or reduce the RAM allocation in server settings.' });
+    }
+  } catch {}
+
+  return issues;
+}
 
 // ================================================
 // SERVER SOFTWARE MANAGEMENT SYSTEM
@@ -543,11 +816,11 @@ function deleteServerStartTime(serverId) {
 const serverLogPositions = {};
 let globalSettings = {
     registrationEnabled: true,
-    panelName: 'Minecraft Server Panel',
-    panelDescription: 'Powerful Minecraft Server Management',
+    panelName: 'RIFT PANEL',
+    panelDescription: 'Advanced Game Server Management Platform',
     siteIcon: '/default-icon.png',
     headerIcon: '/default-header.png',
-    footerText: '© 2024 Minecraft Panel',
+    footerText: '© 2025 RIFT PANEL',
     theme: 'default',
     maxServersPerUser: 5,
     defaultRam: 1024,
@@ -994,8 +1267,8 @@ function saveGlobalSettings() {
     });
 }
 // Middleware
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(express.json({ limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Request logging middleware
@@ -1034,10 +1307,21 @@ app.use((req, res, next) => {
     res.locals.settings = globalSettings;
     next();
 });
-// File upload configuration
+// File upload configuration - stream-based disk storage (no RAM buffering)
+const uploadStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadDir = path.join(__dirname, 'uploads');
+        if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+        cb(null, uniqueSuffix + '-' + sanitize(file.originalname));
+    }
+});
 const upload = multer({
-    dest: 'uploads/',
-    limits: { fileSize: 10 * 1024 * 1024 * 1024 } // 10GB limit
+    storage: uploadStorage,
+    limits: { fileSize: 10 * 1024 * 1024 * 1024 } // 10GB limit - stream to disk only
 });
 // ================================================
 // HELPER FUNCTIONS
@@ -2356,6 +2640,131 @@ async function sendCommand(serverId, command) {
     return false;
   }
 }
+// ================================================
+// JAVA VERSION HELPERS + STARTUP DETECTION
+// ================================================
+
+function getRequiredJavaVersion(mcVersion) {
+  if (!mcVersion) return 8;
+  const parts = mcVersion.split('.').map(Number);
+  const minor = parts[1] || 0;
+  if (minor >= 21) return 21;
+  if (minor >= 17) return 17;
+  if (minor >= 16) return 16;
+  return 8;
+}
+
+async function getInstalledJavaVersion(javaExec) {
+  // java -version always writes to STDERR, never stdout.
+  // Use a raw exec callback so we can capture both streams independently
+  // without relying on shell redirection (which can misbehave inside Node exec).
+  return new Promise((resolve) => {
+    exec(`"${javaExec}" -version`, { timeout: 8000 }, (_err, stdout, stderr) => {
+      const output = (stdout || '') + (stderr || '');
+      if (!output.trim()) { resolve(null); return; }
+      const match = output.match(/version "(\d+)(?:\.(\d+))?/);
+      if (!match) { resolve(null); return; }
+      const major = parseInt(match[1], 10);
+      const minor = parseInt(match[2] || '0', 10);
+      resolve(major === 1 ? minor : major);
+    });
+  });
+}
+
+// Find a versioned unix_args.txt inside Forge / NeoForge libraries tree
+function findForgeUnixArgs(serverDir) {
+  const baseDirs = [
+    path.join(serverDir, 'libraries', 'net', 'minecraftforge', 'forge'),
+    path.join(serverDir, 'libraries', 'net', 'neoforged', 'neoforge'),
+  ];
+  for (const base of baseDirs) {
+    if (!fs.existsSync(base)) continue;
+    try {
+      for (const ver of fs.readdirSync(base)) {
+        const candidate = path.join(base, ver, 'unix_args.txt');
+        if (fs.existsSync(candidate)) return path.relative(serverDir, candidate);
+      }
+    } catch {}
+  }
+  return null;
+}
+
+// Find the first jar in serverDir whose name matches pattern
+function findJarByPattern(serverDir, pattern) {
+  try {
+    return fs.readdirSync(serverDir).find(f => f.endsWith('.jar') && pattern.test(f)) || null;
+  } catch {
+    return null;
+  }
+}
+
+// Resolve the best startup method for a Java server directory.
+// Returns { mode, description } plus mode-specific fields:
+//   mode='shell'          → { shell: 'run.sh'|'start.sh' }
+//   mode='unix_args'      → { argsFile: relative-path }
+//   mode='jar'            → { jar: filename }
+//   mode=null             → nothing found
+async function detectStartupMethod(serverDir, serverType) {
+  const log = (msg) => console.log(`[RIFT PANEL] Startup detection: ${msg}`);
+
+  // Priority 1 — run.sh
+  const runSh = path.join(serverDir, 'run.sh');
+  if (fs.existsSync(runSh)) {
+    try { fs.chmodSync(runSh, '755'); } catch {}
+    log('found run.sh');
+    return { mode: 'shell', shell: 'run.sh', description: 'run.sh' };
+  }
+
+  // Priority 2 — start.sh
+  const startSh = path.join(serverDir, 'start.sh');
+  if (fs.existsSync(startSh)) {
+    try { fs.chmodSync(startSh, '755'); } catch {}
+    log('found start.sh');
+    return { mode: 'shell', shell: 'start.sh', description: 'start.sh' };
+  }
+
+  // Priority 3 — unix_args.txt at server root
+  const rootUnixArgs = path.join(serverDir, 'unix_args.txt');
+  if (fs.existsSync(rootUnixArgs)) {
+    log('found root unix_args.txt');
+    return { mode: 'unix_args', argsFile: 'unix_args.txt', description: '@unix_args.txt' };
+  }
+
+  // Priority 3b — versioned unix_args.txt inside libraries tree (Forge/NeoForge installer structure)
+  const nestedUnixArgs = findForgeUnixArgs(serverDir);
+  if (nestedUnixArgs) {
+    log(`found nested unix_args.txt at ${nestedUnixArgs}`);
+    return { mode: 'unix_args', argsFile: nestedUnixArgs, description: `@${nestedUnixArgs}` };
+  }
+
+  // Priority 4 — named jars (checked in specificity order)
+  const namedJarPatterns = [
+    { pattern: /^forge[^/]*\.jar$/i,         label: 'Forge jar' },
+    { pattern: /^neoforge[^/]*\.jar$/i,       label: 'NeoForge jar' },
+    { pattern: /^arclight[^/]*\.jar$/i,       label: 'Arclight jar' },
+    { pattern: /^mohist[^/]*\.jar$/i,         label: 'Mohist jar' },
+    { pattern: /^magma[^/]*\.jar$/i,          label: 'Magma jar' },
+    { pattern: /^fabric-server-launch\.jar$/, label: 'Fabric launch jar' },
+  ];
+  for (const { pattern, label } of namedJarPatterns) {
+    const jar = findJarByPattern(serverDir, pattern);
+    if (jar) {
+      log(`found ${label}: ${jar}`);
+      return { mode: 'jar', jar, description: jar };
+    }
+  }
+
+  // Priority 5 — server.jar (universal fallback)
+  const serverJar = path.join(serverDir, 'server.jar');
+  if (fs.existsSync(serverJar)) {
+    log('found server.jar (fallback)');
+    return { mode: 'jar', jar: 'server.jar', description: 'server.jar' };
+  }
+
+  log('no startup method found');
+  return null;
+}
+
 async function startServer(serverId) {
   const server = await dbGet('SELECT * FROM servers WHERE id = ?', [serverId]);
   if (!server) throw new Error('Server not found');
@@ -2364,7 +2773,39 @@ async function startServer(serverId) {
   const assignedPort = server.port;
   console.log(`Starting ${server.server_type} server ${serverId} on existing port ${assignedPort}`);
   
-  // Check if server is already running
+  // ── Duplicate-start guard ──────────────────────────────────────────────────
+  // 1. In-memory check (fastest)
+  if (global.serverProcesses && global.serverProcesses[serverId]) {
+    const existing = global.serverProcesses[serverId];
+    if (existing && !existing.killed) {
+      throw new Error(`Server ${serverId} is already running (in-memory PID ${existing.pid}). Stop it first.`);
+    }
+  }
+  // 2. Persistent PID file check — catches restarts where panel lost the handle
+  const earlyPidFile = path.join(resolveServerPath(serverId), '.server.pid');
+  if (fs.existsSync(earlyPidFile)) {
+    try {
+      const savedPid = parseInt(fs.readFileSync(earlyPidFile, 'utf8').trim(), 10);
+      if (!isNaN(savedPid)) {
+        try {
+          process.kill(savedPid, 0); // signal 0 = check existence without killing
+          throw new Error(`Server ${serverId} is already running with PID ${savedPid}. Stop it before starting again.`);
+        } catch (killErr) {
+          if (killErr.code === 'EPERM') {
+            throw new Error(`Server ${serverId} appears to be running with PID ${savedPid} (permission denied). Stop it before starting again.`);
+          }
+          // ESRCH — process is gone; stale PID file, clean it up and continue
+          fs.unlinkSync(earlyPidFile);
+          console.log(`[RIFT PANEL] Removed stale PID file for server ${serverId} (PID ${savedPid} no longer exists)`);
+        }
+      }
+    } catch (pidErr) {
+      if (pidErr.message.includes('already running')) throw pidErr;
+      // Corrupt PID file — remove it
+      try { fs.unlinkSync(earlyPidFile); } catch {}
+    }
+  }
+  // 3. isServerRunning fallback (port/DB check)
   if (await isServerRunning(serverId)) {
     throw new Error('Server already running');
   }
@@ -2432,73 +2873,135 @@ async function startServer(serverId) {
     }
     console.log(`Using Bedrock Dedicated Server executable: ${serverExecutable}`);
   } else {
-    // Java Edition servers require server.jar
-    const serverJarPath = path.join(serverDir, 'server.jar');
-    if (!fs.existsSync(serverJarPath)) {
-      console.log(`⚠️  server.jar not found for server ${serverId}, attempting to download...`);
+    // ── Java Edition ───────────────────────────────────────────────────────────
+
+    // Determine Java executable — JAVA_HOME takes priority, then fallback to 'java'
+    const javaHome = process.env.JAVA_HOME;
+    const javaHomeBin = javaHome ? `${javaHome}/bin/java` : null;
+    const candidates = javaHomeBin
+      ? [javaHomeBin, 'java']
+      : ['java', '/usr/bin/java', '/usr/local/bin/java'];
+
+    let resolvedJava = null;
+    let installedVersion = null;
+
+    for (const candidate of candidates) {
+      console.log(`[RIFT PANEL] Checking Java at: ${candidate}`);
+      const ver = await getInstalledJavaVersion(candidate);
+      if (ver !== null) {
+        resolvedJava = candidate;
+        installedVersion = ver;
+        break;
+      }
+      console.warn(`[RIFT PANEL] No response from "${candidate}", trying next...`);
+    }
+
+    const requiredVersion = getRequiredJavaVersion(server.version);
+
+    if (resolvedJava === null) {
+      // Nothing worked — use 'java' as last-ditch and let the OS error explain itself
+      resolvedJava = 'java';
+      const warnMsg = `[RIFT PANEL] Could not detect any working Java installation. Attempting to launch with "java" anyway.\n`;
+      console.warn(warnMsg.trim());
+      emitConsole(serverId, warnMsg);
+    } else {
+      console.log(`[RIFT PANEL] Java ${installedVersion} found at "${resolvedJava}". Minecraft ${server.version} requires Java ${requiredVersion}+.`);
+      emitConsole(serverId, `[RIFT PANEL] Java ${installedVersion} detected at "${resolvedJava}". Required: Java ${requiredVersion}+\n`);
+      if (installedVersion < requiredVersion) {
+        const warnMsg = `[RIFT PANEL] Warning: Java ${installedVersion} is below the required Java ${requiredVersion} for Minecraft ${server.version}. Startup may fail. Install Java ${requiredVersion}+ from https://adoptium.net/\n`;
+        console.warn(warnMsg.trim());
+        emitConsole(serverId, warnMsg);
+      }
+    }
+
+    javaPath = resolvedJava;
+
+    // ── Pre-startup validation ─────────────────────────────────────────────────
+    emitConsole(serverId, `[RIFT PANEL] Running pre-startup checks...\n`);
+    const preflightIssues = await validateBeforeStart(serverDir, server, installedVersion, requiredVersion, serverId);
+    let hasFatal = false;
+    for (const issue of preflightIssues) {
+      const prefix = issue.fatal ? '[RIFT PANEL ERROR]' : '[RIFT PANEL WARNING]';
+      emitConsole(serverId, `${prefix} ${issue.msg}\n`);
+      emitConsole(serverId, `${prefix} Suggested fix: ${issue.fix}\n`);
+      console[issue.fatal ? 'error' : 'warn'](`${prefix} ${issue.msg}`);
+      if (issue.fatal) hasFatal = true;
+    }
+    if (hasFatal) {
+      throw new Error('Pre-startup validation failed — see panel console for details.');
+    }
+    if (preflightIssues.length === 0) {
+      emitConsole(serverId, `[RIFT PANEL] All pre-startup checks passed.\n`);
+    }
+
+    // ── Startup method auto-detection ─────────────────────────────────────────
+    // Try to detect the best way to launch this server before falling back to
+    // a plain "java -jar server.jar" command.  If the user provided a custom
+    // startup command in settings we still honour that below.
+    const detected = await detectStartupMethod(serverDir, server.server_type);
+
+    if (!detected) {
+      // Nothing found at all — try to download server.jar as last resort
+      const serverJarPath = path.join(serverDir, 'server.jar');
+      console.log(`[RIFT PANEL] No startup file found for server ${serverId}, attempting to download server.jar...`);
       try {
         await downloadServerJar(server.server_type, server.version, serverDir);
-        console.log(`✅ Successfully downloaded server.jar for ${server.server_type} ${server.version}`);
+        console.log(`[RIFT PANEL] Downloaded server.jar for ${server.server_type} ${server.version}`);
       } catch (downloadErr) {
-        throw new Error(`server.jar not found and download failed: ${downloadErr.message}`);
+        throw new Error(`No startup file found and server.jar download failed: ${downloadErr.message}`);
       }
-    } else {
-      console.log(`✅ server.jar found for server ${serverId}`);
-    }
-    
-    // Determine Java executable for Java Edition servers
-    if (process.platform === 'win32') {
-      // Try different Java paths on Windows
-      const javaPaths = ['java', 'java.exe'];
-      let javaFound = false;
-      
-      for (const testPath of javaPaths) {
-        try {
-          const javaVersionOutput = await execAsync(`${testPath} -version`);
-          javaPath = testPath;
-          javaFound = true;
-          
-          // Check Java version for compatibility
-          const versionMatch = javaVersionOutput.stderr.match(/version "(\d+)\.?(\d*)/);
-          if (versionMatch) {
-            const majorVersion = parseInt(versionMatch[1]);
-            const minorVersion = parseInt(versionMatch[2] || '0');
-            
-            // Java 8 is version "1.8", Java 9+ is version "9", "17", etc.
-            const actualVersion = majorVersion === 1 ? minorVersion : majorVersion;
-            
-            if (actualVersion < 17) {
-              console.warn(`Server ${serverId}: Java ${actualVersion} detected. Minecraft 1.17+ requires Java 17 or higher.`);
-              console.warn('Consider upgrading Java or using an older Minecraft version.');
-            }
-          }
-          break;
-        } catch (err) {
-          // Continue to next path
-        }
-      }
-      
-      if (!javaFound) {
-        throw new Error('Java not found. Please install Java and ensure it\'s in your PATH.');
+      // Re-detect after download
+      const reDetected = await detectStartupMethod(serverDir, server.server_type);
+      if (!reDetected) {
+        throw new Error('No startup file found even after download attempt. Please upload server.jar or a run.sh manually.');
       }
     }
-    
-    const xms = Math.max(256, Math.floor(server.ram / 4));
+
+    // Re-read after possible download above
+    const startup = await detectStartupMethod(serverDir, server.server_type);
+
+    emitConsole(serverId, `[RIFT PANEL] Startup method: ${startup.description}\n`);
+    console.log(`[RIFT PANEL] Startup method for server ${serverId}: ${startup.description}`);
+
     const settings = JSON.parse(server.settings || '{}');
-    javaArgs = ['-Xms' + xms + 'M', '-Xmx' + server.ram + 'M', '-jar', 'server.jar', 'nogui'];
-    
+
     if (settings.startup) {
-      // Parse custom startup command
-      const customArgs = settings.startup.split(' ').filter(arg => arg.trim());
+      // User-provided custom startup command always wins
+      const customArgs = settings.startup.split(' ').filter(a => a.trim());
       if (customArgs[0] === 'java' || customArgs[0] === 'java.exe') {
         javaArgs = customArgs.slice(1);
       } else {
         javaArgs = customArgs;
       }
+      console.log(`[RIFT PANEL] Using custom startup args from settings: ${javaArgs.join(' ')}`);
+    } else if (startup.mode === 'shell') {
+      // run.sh / start.sh — execute via /bin/sh so shebangs and env vars work
+      javaPath = '/bin/sh';
+      javaArgs = [startup.shell];
+    } else if (startup.mode === 'unix_args') {
+      // Forge/NeoForge @unix_args.txt pattern
+      // java @path/to/unix_args.txt nogui
+      javaArgs = [`@${startup.argsFile}`, 'nogui'];
+    } else if (startup.mode === 'jar') {
+      // Validate jar is non-zero
+      const jarFullPath = path.join(serverDir, startup.jar);
+      const jarStat = fs.statSync(jarFullPath);
+      if (jarStat.size === 0) {
+        throw new Error(`${startup.jar} exists but is empty/corrupted — please re-download it.`);
+      }
+      javaArgs = ['-Xms1024M', '-Xmx1024M', '-jar', startup.jar, 'nogui'];
+    } else {
+      // Should never reach here, but be safe
+      javaArgs = ['-Xms1024M', '-Xmx1024M', '-jar', 'server.jar', 'nogui'];
     }
   }
 
-  console.log(`Starting server ${serverId} with command: ${javaPath} ${javaArgs.join(' ')}`);
+  const startCmd = `${javaPath} ${javaArgs.join(' ')}`;
+  console.log(`[RIFT PANEL] Starting server ${serverId} with command: ${startCmd}`);
+  emitConsole(serverId, `[RIFT PANEL] Launch command: ${startCmd}\n`);
+
+  // Reset stderr buffer for this server (used for crash detection on exit)
+  serverStderrBuffer[serverId] = [];
 
   // Start the server process detached so it runs independently
   const serverProcess = spawn(javaPath, javaArgs, {
@@ -2507,29 +3010,63 @@ async function startServer(serverId) {
     stdio: ['pipe', 'pipe', 'pipe']
   });
 
-  // Unref the process so the panel can exit without killing the server
-  serverProcess.unref();
-
   // Store the process ID for management
   if (!global.serverProcesses) global.serverProcesses = {};
   global.serverProcesses[serverId] = serverProcess;
   
   // Save PID to file so we can reconnect after panel restart
+  // pid may be undefined if spawn failed before the OS assigned one
   const pidFile = path.join(serverDir, '.server.pid');
-  try {
-    fs.writeFileSync(pidFile, serverProcess.pid.toString());
-  } catch (err) {
-    console.error(`Failed to write PID file for server ${serverId}:`, err);
+  if (serverProcess.pid != null) {
+    try {
+      fs.writeFileSync(pidFile, String(serverProcess.pid));
+      console.log(`[RIFT PANEL] Server ${serverId} PID: ${serverProcess.pid}`);
+    } catch (err) {
+      console.error(`[RIFT PANEL ERROR] Failed to write PID file for server ${serverId}:`, err);
+    }
+  } else {
+    console.warn(`[RIFT PANEL] Server ${serverId} process has no PID — spawn likely failed (check ENOENT errors above)`);
   }
 
-  // Handle process events
+  // Capture stdout — forward to panel console with [JAVA STDOUT] prefix
+  serverProcess.stdout.on('data', (data) => {
+    const lines = data.toString().split('\n');
+    for (const line of lines) {
+      if (line.trim()) {
+        console.log(`[JAVA STDOUT] ${line}`);
+        emitConsole(serverId, `${line}\n`);
+      }
+    }
+  });
+
+  // Capture stderr — forward to panel console AND accumulate for crash detection
+  serverProcess.stderr.on('data', (data) => {
+    const lines = data.toString().split('\n');
+    for (const line of lines) {
+      if (line.trim()) {
+        console.error(`[JAVA STDERR] ${line}`);
+        emitConsole(serverId, `[JAVA STDERR] ${line}\n`);
+        // Accumulate for crash reason detection on exit (keep last 300 lines)
+        if (!serverStderrBuffer[serverId]) serverStderrBuffer[serverId] = [];
+        serverStderrBuffer[serverId].push(line);
+        if (serverStderrBuffer[serverId].length > 300) serverStderrBuffer[serverId].shift();
+      }
+    }
+  });
+
+  // Handle process spawn error (e.g. java not found, bad args)
   serverProcess.on('error', (err) => {
-    console.error(`Server ${serverId} process error:`, err);
+    console.error(`[RIFT PANEL ERROR] Server ${serverId} process error:`, err.message);
+    emitConsole(serverId, `[RIFT PANEL ERROR] Process error: ${err.message}\n`);
+    if (err.code === 'ENOENT') {
+      emitConsole(serverId, `[RIFT PANEL ERROR] Java executable not found at "${javaPath}". Set JAVA_HOME or ensure "java" is on your PATH.\n`);
+    }
     delete global.serverProcesses[serverId];
   });
 
   serverProcess.on('exit', async (code, signal) => {
-    console.log(`Server ${serverId} exited with code ${code}, signal ${signal}`);
+    console.log(`[RIFT PANEL] Server ${serverId} exited with code ${code}, signal ${signal}`);
+    emitConsole(serverId, `[RIFT PANEL] Server process exited — code: ${code}, signal: ${signal ?? 'none'}\n`);
     
     // Check if server crashed immediately (within 10 seconds) - check BEFORE deleting start time
     const startTime = serverStartTimes[serverId] || Date.now();
@@ -2539,11 +3076,9 @@ async function startServer(serverId) {
     // Clean up PID file
     const pidFile = path.join(serverDir, '.server.pid');
     try {
-      if (fs.existsSync(pidFile)) {
-        fs.unlinkSync(pidFile);
-      }
+      if (fs.existsSync(pidFile)) fs.unlinkSync(pidFile);
     } catch (err) {
-      console.error(`Failed to delete PID file for server ${serverId}:`, err);
+      console.error(`[RIFT PANEL ERROR] Failed to delete PID file for server ${serverId}:`, err);
     }
     
     // Clean up start time file
@@ -2554,10 +3089,10 @@ async function startServer(serverId) {
       const worldLockFile = path.join(serverDir, 'world', 'session.lock');
       if (fs.existsSync(worldLockFile)) {
         fs.unlinkSync(worldLockFile);
-        console.log(`Cleaned up world lock file for server ${serverId}`);
+        console.log(`[RIFT PANEL] Cleaned up world lock file for server ${serverId}`);
       }
     } catch (err) {
-      console.error(`Failed to delete world lock file for server ${serverId}:`, err);
+      console.error(`[RIFT PANEL ERROR] Failed to delete world lock file for server ${serverId}:`, err);
     }
     
     delete global.serverProcesses[serverId];
@@ -2565,21 +3100,52 @@ async function startServer(serverId) {
     onlinePlayers[serverId] = [];
     await dbRun('UPDATE servers SET status = ? WHERE id = ?', ['stopped', serverId]);
     
-    // Check for common error codes and provide helpful messages
-    if (code === 1) {
-      console.error(`Server ${serverId} failed to start. Common causes:`);
-      console.error('- Java version incompatibility (newer Minecraft versions require Java 17+)');
-      console.error('- Missing or corrupted server.jar file');
-      console.error('- Insufficient memory allocation');
-      console.error('- Port already in use');
-      
-      // Emit error to connected clients
-      io.to(`server:${serverId}`).emit('console', '\n[PANEL ERROR] Server failed to start with exit code 1\n');
-      io.to(`server:${serverId}`).emit('console', '[PANEL ERROR] This is usually caused by Java version incompatibility.\n');
-      io.to(`server:${serverId}`).emit('console', '[PANEL ERROR] Minecraft 1.17+ requires Java 17 or higher.\n');
-      io.to(`server:${serverId}`).emit('console', '[PANEL ERROR] You currently have Java 8 installed.\n');
-      io.to(`server:${serverId}`).emit('console', '[PANEL ERROR] Please install Java 17+ from https://adoptium.net/\n');
-      io.to(`server:${serverId}`).emit('console', '[PANEL ERROR] Auto-restart has been disabled to prevent restart loops.\n\n');
+    // ── Full crash diagnostics ──────────────────────────────────────────────────
+    if (code !== 0 || signal) {
+      // 1. Exit code / signal explanation
+      const exitExplanation = explainExitCode(code, signal);
+      emitConsole(serverId, `\n${'─'.repeat(60)}\n`);
+      emitConsole(serverId, `[RIFT PANEL] EXIT: ${exitExplanation}\n`);
+
+      // 2. Collect crash-reports/, hs_err_pid*.log, logs/latest.log FIRST
+      //    so we can scan them for crash patterns along with stderr.
+      let crashLogs = '';
+      try { crashLogs = await collectCrashLogs(serverDir); } catch (_) {}
+
+      // 3. Pattern-match: try stderr first, then fall back to crash log content.
+      //    Minecraft Paper (and most modded servers) write crash details to
+      //    crash-reports/ rather than stderr, so we must check both.
+      const stderrText = (serverStderrBuffer[serverId] || []).join('\n');
+      const crashInfo = detectCrashReason(stderrText) || detectCrashReason(crashLogs);
+
+      if (crashInfo) {
+        emitConsole(serverId, `\n[RIFT PANEL ERROR] ── Crash Detected ──────────────────────────────\n`);
+        emitConsole(serverId, `[RIFT PANEL ERROR] Category : ${crashInfo.category}\n`);
+        emitConsole(serverId, `[RIFT PANEL ERROR] Reason   : ${crashInfo.reason}\n`);
+        if (crashInfo.matchedLine) {
+          emitConsole(serverId, `[RIFT PANEL ERROR] Line     : ${crashInfo.matchedLine}\n`);
+        }
+        emitConsole(serverId, `[RIFT PANEL ERROR] Fix      : ${crashInfo.fix}\n`);
+        emitConsole(serverId, `[RIFT PANEL ERROR] ${'─'.repeat(50)}\n`);
+        console.error(`[RIFT PANEL ERROR] Crash category: ${crashInfo.category} — ${crashInfo.reason}`);
+      } else if (code !== 0 && code !== null) {
+        emitConsole(serverId, `[RIFT PANEL ERROR] Could not auto-detect crash reason.\n`);
+        emitConsole(serverId, `[RIFT PANEL ERROR] Review the [JAVA STDERR] lines above for the exact error.\n`);
+      }
+
+      // 4. Stream crash log content to the panel console
+      if (crashLogs) {
+        emitConsole(serverId, `\n[RIFT PANEL] ── Crash Logs Found ─────────────────────────────\n`);
+        for (const line of crashLogs.split('\n')) {
+          emitConsole(serverId, `${line}\n`);
+        }
+        emitConsole(serverId, `[RIFT PANEL] ── End of Crash Logs ────────────────────────────\n`);
+      }
+
+      // 5. Delete stderr buffer — no longer needed
+      delete serverStderrBuffer[serverId];
+
+      emitConsole(serverId, `${'─'.repeat(60)}\n`);
     }
     
     // Get server settings for auto-restart check
@@ -2589,26 +3155,21 @@ async function startServer(serverId) {
       
       // Auto-restart if enabled and not a clean shutdown, but not if it crashed immediately
       if (settings.autoRestart && code !== 0 && code !== null && !crashedImmediately) {
-        console.log(`Auto-restarting server ${serverId} in 5 seconds...`);
+        console.log(`[RIFT PANEL] Auto-restarting server ${serverId} in 5 seconds...`);
         setTimeout(() => {
-          startServer(serverId).catch(err => console.error('Auto-restart failed:', err));
+          startServer(serverId).catch(err => console.error('[RIFT PANEL ERROR] Auto-restart failed:', err));
         }, 5000);
       } else if (crashedImmediately) {
-        console.error(`Server ${serverId} crashed immediately after starting. Auto-restart disabled to prevent loops.`);
+        console.error(`[RIFT PANEL ERROR] Server ${serverId} crashed immediately after starting. Auto-restart disabled to prevent restart loops.`);
+        emitConsole(serverId, `[RIFT PANEL ERROR] Crashed within 10 seconds — auto-restart disabled to prevent loops.\n`);
         io.to(`server:${serverId}`).emit('serverStatus', { status: 'stopped', error: 'Server crashed immediately after starting' });
       }
     } catch (err) {
-      console.error(`Failed to get server settings for auto-restart check:`, err);
+      console.error(`[RIFT PANEL ERROR] Failed to get server settings for auto-restart check:`, err);
     }
   });
 
-  // Log stderr for debugging
-  serverProcess.stderr.on('data', (data) => {
-    const output = data.toString();
-    console.error(`Server ${serverId} stderr:`, output);
-  });
-
-  // Detach the process so it continues running independently
+  // Unref so panel can exit without killing the server
   serverProcess.unref();
 
   await dbRun('UPDATE servers SET status = ? WHERE id = ?', ['running', serverId]);
@@ -2809,7 +3370,7 @@ function startLogTail(serverId) {
         const lines = buffer.split('\n');
         for (let line of lines) {
           if (line.trim()) {
-            io.to(`server:${serverId}`).emit('console', line + '\n');
+            emitConsole(serverId, line + '\n');
             processLogLine(serverId, line);
           }
         }
@@ -2818,24 +3379,9 @@ function startLogTail(serverId) {
     }
   };
   
-  // Also capture direct process output if available
-  const serverProcess = global.serverProcesses && global.serverProcesses[serverId];
-  if (serverProcess && serverProcess.stdout) {
-    serverProcess.stdout.on('data', (data) => {
-      const output = data.toString();
-      io.to(`server:${serverId}`).emit('console', output);
-      // Process each line for player join/leave detection
-      output.split('\n').forEach(line => {
-        if (line.trim()) processLogLine(serverId, line);
-      });
-    });
-    
-    serverProcess.stderr.on('data', (data) => {
-      const output = data.toString();
-      io.to(`server:${serverId}`).emit('console', output);
-    });
-  }
-  
+  // Note: stdout/stderr are already captured in startServer with emitConsole().
+  // Do NOT re-register them here to avoid duplicate console output.
+
   readNewLines();
   const watcher = fs.watch(logPath, (eventType) => {
     if (eventType === 'change') {
@@ -3262,7 +3808,7 @@ async function searchModrinth(query, page = 1, limit = 12) {
                 facets: JSON.stringify([["project_type:plugin"], ["categories:bukkit", "categories:spigot", "categories:paper"]]),
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3304,7 +3850,7 @@ async function searchSpigot(query, page = 1, limit = 12) {
                 fields: 'id,name,tag,likes,downloads,rating,icon,premium,price,currency,file,author'
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3349,7 +3895,7 @@ async function searchHangar(query, page = 1, limit = 12) {
                 category: 'plugin'
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3395,7 +3941,7 @@ async function searchBukkit(query, page = 1, limit = 12) {
                 sortOrder: 'desc'
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0',
+                'User-Agent': 'RiftPanel/2.0',
                 'x-api-key': '$2a$10$bL4bIL5pUWqfcO7KQtnMReakwtfHbNKh6v1uTpKlzhwoueEJQnPnm' // Public demo key
             }
         });
@@ -3457,7 +4003,7 @@ async function getModrinthDownloadUrl(projectId, versionId = null) {
         // Get all versions for the project
         const res = await axios.get(`https://api.modrinth.com/v2/project/${projectId}/version`, {
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3491,7 +4037,7 @@ async function getModrinthVersions(projectId) {
     try {
         const res = await axios.get(`https://api.modrinth.com/v2/project/${projectId}/version`, {
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3516,7 +4062,7 @@ async function getSpigetDownloadUrl(resourceId, versionId = null) {
         // Get resource details to get the latest version
         const res = await axios.get(`https://api.spiget.org/v2/resources/${resourceId}`, {
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3544,7 +4090,7 @@ async function getSpigetVersions(resourceId) {
                 sort: '-releaseDate'
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3569,7 +4115,7 @@ async function getHangarDownloadUrl(projectId, versionId = null) {
                 offset: 0
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3604,7 +4150,7 @@ async function getHangarVersions(projectId) {
     try {
         const res = await axios.get(`https://hangar.papermc.io/api/v1/projects/${projectId}/versions`, {
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0'
+                'User-Agent': 'RiftPanel/2.0'
             }
         });
         
@@ -3627,7 +4173,7 @@ async function getBukkitDownloadUrl(projectId, fileId = null) {
             // Get specific file
             const res = await axios.get(`https://api.curseforge.com/v1/mods/${projectId}/files/${fileId}`, {
                 headers: {
-                    'User-Agent': 'MinecraftPanel/1.0',
+                    'User-Agent': 'RiftPanel/2.0',
                     'x-api-key': '$2a$10$bL4bIL5pUWqfcO7KQtnMReakwtfHbNKh6v1uTpKlzhwoueEJQnPnm'
                 }
             });
@@ -3647,7 +4193,7 @@ async function getBukkitDownloadUrl(projectId, fileId = null) {
                     index: 0
                 },
                 headers: {
-                    'User-Agent': 'MinecraftPanel/1.0',
+                    'User-Agent': 'RiftPanel/2.0',
                     'x-api-key': '$2a$10$bL4bIL5pUWqfcO7KQtnMReakwtfHbNKh6v1uTpKlzhwoueEJQnPnm'
                 }
             });
@@ -3679,7 +4225,7 @@ async function getBukkitVersions(projectId) {
                 index: 0
             },
             headers: {
-                'User-Agent': 'MinecraftPanel/1.0',
+                'User-Agent': 'RiftPanel/2.0',
                 'x-api-key': '$2a$10$bL4bIL5pUWqfcO7KQtnMReakwtfHbNKh6v1uTpKlzhwoueEJQnPnm'
             }
         });
@@ -6578,23 +7124,37 @@ app.post('/servers/:id/files/unzip', requireAuth, async (req, res) => {
         res.status(500).json({ error: 'Failed to unzip' });
     }
 });
-app.post('/servers/:id/files/upload', requireAuth, upload.single('file'), async (req, res) => {
+app.post('/servers/:id/files/upload', requireAuth, (req, res, next) => {
+    upload.single('file')(req, res, (err) => {
+        if (err) {
+            if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File too large (max 10GB)' });
+            return res.status(400).json({ error: err.message || 'Upload error' });
+        }
+        next();
+    });
+}, async (req, res) => {
     try {
         const { id: serverId } = req.params;
         if (!await isAuthorized(req, serverId)) return res.status(403).json({ error: 'Access denied' });
         if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
         const targetDir = req.body.path || '/';
+        const overwrite = req.body.overwrite === 'true' || req.body.overwrite === '1';
         const destDir = resolveServerPath(serverId, targetDir);
         if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
         const destPath = path.join(destDir, sanitize(req.file.originalname));
-        if (fs.existsSync(destPath)) return res.status(409).json({ error: 'File already exists' });
+        if (fs.existsSync(destPath) && !overwrite) {
+            if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+            return res.status(409).json({ error: 'File already exists', exists: true });
+        }
+        if (fs.existsSync(destPath)) fs.unlinkSync(destPath);
         fs.renameSync(req.file.path, destPath);
-        res.json({ success: true });
+        res.json({ success: true, filename: sanitize(req.file.originalname) });
     } catch (err) {
         console.error('upload error', err);
+        if (req.file && fs.existsSync(req.file.path)) {
+            try { fs.unlinkSync(req.file.path); } catch (e) {}
+        }
         res.status(500).json({ error: 'Failed to upload' });
-    } finally {
-        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     }
 });
 app.post('/servers/:id/files/create', requireAuth, async (req, res) => {
@@ -8327,7 +8887,15 @@ app.post('/servers/:id/plugins/delete', requireAuth, async (req, res) => {
     }
 });
 
-app.post('/servers/:id/plugins/upload', requireAuth, upload.single('plugin'), async (req, res) => {
+app.post('/servers/:id/plugins/upload', requireAuth, (req, res, next) => {
+    upload.single('plugin')(req, res, (err) => {
+        if (err) {
+            if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File too large (max 10GB)' });
+            return res.status(400).json({ error: err.message || 'Upload error' });
+        }
+        next();
+    });
+}, async (req, res) => {
     try {
         const serverId = req.params.id;
         if (!await isAuthorized(req, serverId)) {
@@ -10162,6 +10730,10 @@ io.on('connection', (socket) => {
     socket.on('join-server', (serverId) => {
         socket.join(`server:${serverId}`);
         console.log(`Socket ${socket.id} joined server ${serverId}`);
+        // Replay buffered console lines so reconnecting clients see what they missed
+        if (serverConsoleLogs[serverId] && serverConsoleLogs[serverId].length > 0) {
+          serverConsoleLogs[serverId].forEach(line => socket.emit('console', line));
+        }
         // Send current live stats immediately
         if (liveStats[serverId]) {
           socket.emit('liveStats', liveStats[serverId]);
@@ -10321,7 +10893,7 @@ async function reconnectToRunningServers() {
 // START SERVER
 // ================================================
 server.listen(port, async () => {
-    console.log(`Minecraft Panel running on http://localhost:${port}`);
+    console.log(`RIFT PANEL running on http://localhost:${port}`);
     console.log(`Admin login: admin / admin123`);
     
     // Reconnect to any servers that are still running

@@ -1,0 +1,540 @@
+[10:35:39] [ServerMain/WARN]: [oshi.software.os.linux.LinuxOperatingSystem] Did not find udev library in operating system. Some features may not work.
+[10:35:44] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[10:35:46] [ServerMain/INFO]: Loaded 1174 recipes
+[10:35:46] [ServerMain/INFO]: Loaded 1271 advancements
+[10:35:46] [Server thread/INFO]: Starting minecraft server version 1.20.4
+[10:35:46] [Server thread/INFO]: Loading properties
+[10:35:46] [Server thread/INFO]: This server is running Paper version git-Paper-499 (MC: 1.20.4) (Implementing API version 1.20.4-R0.1-SNAPSHOT) (Git: 9de3f75 on ver/1.20.4)
+[10:35:47] [Server thread/INFO]: Server Ping Player Sample Count: 12
+[10:35:47] [Server thread/INFO]: Using 4 threads for Netty based IO
+[10:35:47] [Server thread/WARN]: [!] The timings profiler has been enabled but has been scheduled for removal from Paper in the future.
+    We recommend installing the spark profiler as a replacement: https://spark.lucko.me/
+    For more information please visit: https://github.com/PaperMC/Paper/issues/8948
+[10:35:48] [Server thread/INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 2 worker threads, and gen parallelism of 2 threads
+[10:35:48] [Server thread/INFO]: Default game type: SURVIVAL
+[10:35:48] [Server thread/INFO]: Generating keypair
+[10:35:48] [Server thread/INFO]: Starting Minecraft server on *:25565
+[10:35:48] [Server thread/INFO]: Using epoll channel type
+[10:35:48] [Server thread/INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[10:35:48] [Server thread/INFO]: Paper: Using Java cipher from Velocity.
+[10:35:49] [Server thread/ERROR]: [ModernPluginLoadingStrategy] Could not load plugin 'DonutAuction-27.jar' in folder 'plugins'
+org.bukkit.plugin.InvalidPluginException: Unsupported API version 1.21
+	at org.bukkit.craftbukkit.v1_20_R3.util.CraftMagicNumbers.checkSupported(CraftMagicNumbers.java:389) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.provider.type.spigot.SpigotPluginProvider.createInstance(SpigotPluginProvider.java:119) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.provider.type.spigot.SpigotPluginProvider.createInstance(SpigotPluginProvider.java:35) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.entrypoint.strategy.modern.ModernPluginLoadingStrategy.loadProviders(ModernPluginLoadingStrategy.java:116) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.storage.SimpleProviderStorage.enter(SimpleProviderStorage.java:38) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.entrypoint.LaunchEntryPointHandler.enter(LaunchEntryPointHandler.java:36) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.craftbukkit.v1_20_R3.CraftServer.loadPlugins(CraftServer.java:507) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.dedicated.DedicatedServer.initServer(DedicatedServer.java:274) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1131) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:35:49] [Server thread/INFO]: [SpigotLibraryLoader] [ClearLag] Loading 1 libraries... please wait
+[10:35:49] [Server thread/INFO]: [SpigotLibraryLoader] [ClearLag] Loaded library /home/user/mcpanelv1/servers/5/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar
+[10:35:49] [Server thread/ERROR]: [ModernPluginLoadingStrategy] Could not load plugin 'BetterTeams-5.0.0.jar' in folder 'plugins'
+org.bukkit.plugin.InvalidPluginException: Unsupported API version 1.21
+	at org.bukkit.craftbukkit.v1_20_R3.util.CraftMagicNumbers.checkSupported(CraftMagicNumbers.java:389) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.provider.type.spigot.SpigotPluginProvider.createInstance(SpigotPluginProvider.java:119) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.provider.type.spigot.SpigotPluginProvider.createInstance(SpigotPluginProvider.java:35) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.entrypoint.strategy.modern.ModernPluginLoadingStrategy.loadProviders(ModernPluginLoadingStrategy.java:116) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.storage.SimpleProviderStorage.enter(SimpleProviderStorage.java:38) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.entrypoint.LaunchEntryPointHandler.enter(LaunchEntryPointHandler.java:36) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.craftbukkit.v1_20_R3.CraftServer.loadPlugins(CraftServer.java:507) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.dedicated.DedicatedServer.initServer(DedicatedServer.java:274) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1131) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:35:49] [Server thread/INFO]: [ViaVersion] Loading server plugin ViaVersion v5.9.2-SNAPSHOT
+[10:35:49] [Server thread/INFO]: [ViaVersion] ViaVersion 5.9.2-SNAPSHOT is now loaded. Registering protocol transformers and injecting...
+[10:35:49] [Via-Mappingloader-1/INFO]: [ViaVersion] Loading block connection mappings ...
+[10:35:50] [Server thread/INFO]: [ViaBackwards] Loading translations...
+[10:35:50] [Server thread/INFO]: [ViaBackwards] Registering protocols...
+[10:35:50] [Server thread/INFO]: [LuckPerms] Loading server plugin LuckPerms v5.5.17
+[10:35:50] [Server thread/INFO]: [LuckPerms] Loading configuration...
+[10:35:50] [Server thread/INFO]: [Vault] Loading server plugin Vault v1.5.4
+[10:35:50] [Server thread/INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.10-beta-01+cb9fd58
+[10:35:51] [Server thread/INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@26536462]
+[10:35:51] [Server thread/INFO]: [WorldGuard] Loading server plugin WorldGuard v7.0.9+5934e49
+[10:35:51] [Server thread/INFO]: [Essentials] Loading server plugin Essentials v2.21.0-dev+151-f2af952
+[10:35:51] [Server thread/INFO]: [Multiverse-Core] Loading server plugin Multiverse-Core v4.3.14
+[10:35:51] [Server thread/INFO]: [ViaBackwards] Loading server plugin ViaBackwards v5.9.2-SNAPSHOT
+[10:35:51] [Server thread/INFO]: [Citizens] Loading server plugin Citizens v2.0.33-SNAPSHOT (build 3382)
+[10:35:51] [Server thread/INFO]: [BetterRTP] Loading server plugin BetterRTP v3.6.13
+[10:35:51] [Server thread/INFO]: [EssentialsSpawn] Loading server plugin EssentialsSpawn v2.21.0-dev+151-f2af952
+[10:35:51] [Server thread/INFO]: [TAB] Loading server plugin TAB v5.5.0
+[10:35:51] [Server thread/INFO]: [SkinsRestorer] Loading server plugin SkinsRestorer v15.12.0
+[10:35:51] [Server thread/INFO]: [DonutRTP] Loading server plugin DonutRTP v1.3
+[10:35:51] [Server thread/INFO]: [DonutShop] Loading server plugin DonutShop v1.8
+[10:35:51] [Server thread/INFO]: [playit-gg] Loading server plugin playit-gg v0.2.0
+[10:35:51] [Server thread/INFO]: [ClearLag] Loading server plugin ClearLag v1.7.7.1
+[10:35:51] [Server thread/INFO]: Server permissions file permissions.yml is empty, ignoring it
+[10:35:51] [Server thread/INFO]: [LuckPerms] Enabling LuckPerms v5.5.17
+[10:35:51] [Server thread/INFO]:         __    
+[10:35:51] [Server thread/INFO]:   |    |__)   LuckPerms v5.5.17
+[10:35:51] [Server thread/INFO]:   |___ |      Running on Bukkit - Paper
+[10:35:51] [Server thread/INFO]: 
+[10:35:52] [Server thread/INFO]: [LuckPerms] Loading storage provider... [H2]
+[10:35:52] [Server thread/INFO]: [LuckPerms] Loading internal permission managers...
+[10:35:52] [Server thread/INFO]: [LuckPerms] Performing initial data load...
+[10:35:52] [Server thread/INFO]: [LuckPerms] Successfully enabled. (took 1346ms)
+[10:35:52] [Server thread/INFO]: [Vault] Enabling Vault v1.5.4
+[10:35:52] [Server thread/INFO]: [Vault] Internal economy registered without depending on Vault.jar
+[10:35:52] [Server thread/INFO]: [LuckPerms] Registered Vault permission & chat hook.
+[10:35:52] [Server thread/INFO]: [WorldEdit] Enabling WorldEdit v7.3.10-beta-01+cb9fd58
+[10:35:52] [Server thread/INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
+[10:35:52] [Server thread/INFO]: WEPIF: Vault detected! Using Vault for permissions
+[10:35:53] [Server thread/INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.v1_20_R3.PaperweightAdapter as the Bukkit adapter
+[10:35:54] [Server thread/INFO]: [SkinsRestorer] Enabling SkinsRestorer v15.12.0
+[10:35:54] [Server thread/INFO]: [SkinsRestorer] Running on Minecraft 1.20.4.
+[10:35:55] [Server thread/INFO]: [SkinsRestorer] Using paper join listener!
+[10:35:55] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[10:35:55] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[10:35:55] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[10:35:55] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[10:35:55] [Server thread/INFO]: Preparing level "world"
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer] ----------------------------------------------
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     +==================+
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     |   SkinsRestorer  |
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     |------------------|
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     |  Standalone Mode |
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     +==================+
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer] ----------------------------------------------
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     Version: 15.12.0
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     Commit: 2903414
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer]     This is the latest version!
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer] ----------------------------------------------
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer] Do you have issues? Read our troubleshooting guide: https://skinsrestorer.net/docs/troubleshooting
+[10:35:55] [Folia Async Scheduler Thread #1/INFO]: [SkinsRestorer] Want to support SkinsRestorer or receive priority support? Become a supporter: https://skinsrestorer.net/pricing
+[10:35:56] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[10:35:56] [Server thread/INFO]: Time elapsed: 468 ms
+[10:35:56] [Server thread/INFO]: Preparing start region for dimension minecraft:the_nether
+[10:35:56] [Server thread/INFO]: Time elapsed: 125 ms
+[10:35:56] [Server thread/INFO]: Preparing start region for dimension minecraft:the_end
+[10:35:56] [Server thread/INFO]: Time elapsed: 92 ms
+[10:35:56] [Server thread/INFO]: [ViaVersion] Enabling ViaVersion v5.9.2-SNAPSHOT
+[10:35:56] [Server thread/INFO]: [ViaVersion] ViaVersion detected server version: 1.20.3-1.20.4 (765)
+[10:35:57] [Server thread/INFO]: [WorldGuard] Enabling WorldGuard v7.0.9+5934e49
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world) TNT ignition is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world) Lighters are PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world) Lava fire is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world) Fire spread is UNRESTRICTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world'
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_nether) TNT ignition is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_nether) Lighters are PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_nether) Lava fire is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_nether) Fire spread is UNRESTRICTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world_nether'
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_the_end) TNT ignition is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_the_end) Lighters are PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_the_end) Lava fire is PERMITTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] (world_the_end) Fire spread is UNRESTRICTED.
+[10:35:57] [Server thread/INFO]: [WorldGuard] Loaded configuration for world 'world_the_end'
+[10:35:57] [Server thread/INFO]: [WorldGuard] Loading region data...
+[10:35:57] [Server thread/INFO]: [Essentials] Enabling Essentials v2.21.0-dev+151-f2af952
+[10:35:58] [Server thread/ERROR]: [Essentials] You are running an unsupported server version!
+[10:35:58] [Server thread/INFO]: [Essentials] Attempting to convert old kits in config.yml to new kits.yml
+[10:35:58] [Server thread/INFO]: [Essentials] No kits found to migrate.
+[10:35:58] [Server thread/INFO]: [Essentials] Loaded 43465 items from items.json.
+[10:35:58] [Server thread/INFO]: [Essentials] Using locale en_US
+[10:35:58] [Server thread/INFO]: [Essentials] ServerListPingEvent: Spigot iterator API
+[10:35:58] [Server thread/INFO]: [Essentials] Starting Metrics. Opt-out using the global bStats config.
+[10:35:59] [Server thread/INFO]: [Essentials] Using Vault based permissions (LuckPerms)
+[10:35:59] [Server thread/INFO]: [Multiverse-Core] Enabling Multiverse-Core v4.3.14
+[10:35:59] [Server thread/WARN]: [Multiverse-Core] "Multiverse-Core v4.3.14" has registered a listener for org.bukkit.event.entity.EntityCreatePortalEvent on method "public void com.onarandombox.MultiverseCore.listeners.MVPortalListener.entityPortalCreate(org.bukkit.event.entity.EntityCreatePortalEvent)", but the event is Deprecated. "Server performance will be affected"; please notify the authors [dumptruckman, Rigby, fernferret, lithium3141, main--].
+[10:35:59] [Server thread/INFO]: [Multiverse-Core] §aWe are aware of the warning about the deprecated event. There is no alternative that allows us to do what we need to do and performance impact is negligible. It is safe to ignore.
+[10:35:59] [Server thread/WARN]: [Multiverse-Core] WorldManager: Can't load this world because the folder was deleted/moved: arcade
+[10:35:59] [Server thread/WARN]: [Multiverse-Core] Use '/mv remove' to remove it from the config!
+[10:35:59] [Server thread/INFO]: [Multiverse-Core] 3 - World(s) loaded.
+[10:35:59] [Server thread/WARN]: [Multiverse-Core] Buscript failed to load! The script command will be disabled! If you would like not to see this message, use `/mv conf enablebuscript false` to disable Buscript from loading.
+[10:35:59] [Server thread/INFO]: [Multiverse-Core] Version 4.3.14 (API v24) Enabled - By dumptruckman, Rigby, fernferret, lithium3141 and main--
+[10:35:59] [Server thread/INFO]: [ViaBackwards] Enabling ViaBackwards v5.9.2-SNAPSHOT
+[10:35:59] [Server thread/INFO]: [Citizens] Enabling Citizens v2.0.33-SNAPSHOT (build 3382)
+[10:35:59] [Server thread/INFO]: [Citizens] Loading external libraries
+[10:36:01] [Server thread/INFO]: [Citizens] Loaded 0 templates.
+[10:36:01] [Server thread/INFO]: [Citizens] Loaded economy handling via Vault.
+[10:36:01] [Server thread/INFO]: [BetterRTP] Enabling BetterRTP v3.6.13
+[10:36:01] [Server thread/INFO]: [BetterRTP] Cooldown = 600
+[10:36:01] [Server thread/INFO]: [EssentialsSpawn] Enabling EssentialsSpawn v2.21.0-dev+151-f2af952
+[10:36:01] [Server thread/INFO]: [EssentialsSpawn] Starting Metrics. Opt-out using the global bStats config.
+[10:36:01] [Server thread/INFO]: [TAB] Enabling TAB v5.5.0
+[10:36:01] [Server thread/INFO]: [TAB] Enabled in 190ms
+[10:36:01] [Server thread/INFO]: [DonutRTP] Enabling DonutRTP v1.3
+[10:36:01] [Server thread/INFO]: [DonutRTP] DonutRTP has been enabled!
+[10:36:01] [Server thread/INFO]: [DonutShop] Enabling DonutShop v1.8
+[10:36:01] [Server thread/INFO]: 
+[10:36:01] [Server thread/INFO]: $$\   $$\                              $$\            
+[10:36:01] [Server thread/INFO]: $$ |  $$ |                             \__|           
+[10:36:01] [Server thread/INFO]: $$ |  $$ |$$\   $$\ $$$$$$$$\ $$$$$$\  $$\            
+[10:36:01] [Server thread/INFO]: $$$$$$$$ |$$ |  $$ |\____$$  |\____$$\ $$ |           
+[10:36:01] [Server thread/INFO]: $$  __$$ |$$ |  $$ |  $$$$ _/ $$$$$$$ |$$ |           
+[10:36:01] [Server thread/INFO]: $$ |  $$ |$$ |  $$ | $$  _/  $$  __$$ |$$ |           
+[10:36:01] [Server thread/INFO]: $$ |  $$ |\$$$$$$  |$$$$$$$$\\$$$$$$$ |$$ |           
+[10:36:01] [Server thread/INFO]: \__|  \__| \______/ \________|\_______|\__|           
+[10:36:01] [Server thread/INFO]:                                                  
+[10:36:01] [Server thread/INFO]:  $$$$$$\    $$\                     $$\ $$\           
+[10:36:01] [Server thread/INFO]: $$  __$$\   $$ |                    $$ |\__|          
+[10:36:01] [Server thread/INFO]: $$ /  \__|$$$$$$\   $$\   $$\  $$$$$$$ |$$\  $$$$$$\  
+[10:36:01] [Server thread/INFO]: \$$$$$$\  \_$$  _|  $$ |  $$ |$$  __$$ |$$ |$$  __$$\ 
+[10:36:01] [Server thread/INFO]:  \____$$\   $$ |    $$ |  $$ |$$ /  $$ |$$ |$$ /  $$ |
+[10:36:01] [Server thread/INFO]: $$\   $$ |  $$ |$$\ $$ |  $$ |$$ |  $$ |$$ |$$ |  $$ |
+[10:36:01] [Server thread/INFO]: \$$$$$$  |  \$$$$  |\$$$$$$  |\$$$$$$$ |$$ |\$$$$$$  |
+[10:36:01] [Server thread/INFO]:  \______/    \____/  \______/  \_______|\__| \______/
+[10:36:01] [Server thread/INFO]: 
+[10:36:01] [Server thread/INFO]:  ╔══════════════════════════════════════════╗
+[10:36:01] [Server thread/INFO]:  ║          LICENSE ACTIVATED              ║
+[10:36:01] [Server thread/INFO]:  ╠══════════════════════════════════════════╣
+[10:36:01] [Server thread/INFO]:  ║ Key: 9XQ3-2K3E-K0MS-RLB4                      ║
+[10:36:01] [Server thread/INFO]:  ║ Status: VALID                        ║
+[10:36:01] [Server thread/INFO]:  ╚══════════════════════════════════════════╝
+[10:36:01] [Server thread/INFO]:             Made By HuzaiDev
+[10:36:01] [Server thread/INFO]: 
+[10:36:01] [Server thread/INFO]: [DonutShop] DonutShop v1.8 has been enabled!
+[10:36:01] [Server thread/INFO]: [playit-gg] Enabling playit-gg v0.2.0
+[10:36:02] [Thread-17/INFO]: [gg.playit.minecraft.PlayitKeysSetup] secret key found, checking
+[10:36:02] [Thread-17/INFO]: [gg.playit.minecraft.PlayitKeysSetup] check secret
+[10:36:02] [Server thread/INFO]: [ClearLag] Enabling ClearLag v1.7.7.1
+[10:36:02] [Server thread/INFO]: [ClearLag] Plugin hooks detected: Citizens
+[10:36:02] [Server thread/INFO]: [ClearLag] Hook enabled: Citizens
+[10:36:02] [Server thread/INFO]: [ClearLag] ClearLag configuration reloaded.
+[10:36:02] [Server thread/INFO]: [ClearLag] Loaded 0 player preferences.
+[10:36:02] [Server thread/WARN]: [ClearLag] Luckperms detected! Running in advanced permission mode.
+[10:36:02] [Server thread/INFO]: [ClearLag] Dynamic View Distance enabled.
+[10:36:02] [Server thread/INFO]: [ClearLag] Explosion optimization enabled.
+[10:36:02] [Server thread/INFO]: [ClearLag] Auto-Clear is enabled and starts every 300 seconds.
+[10:36:02] [Server thread/INFO]: [ClearLag] Mob AI Optimization is enabled.
+[10:36:02] [Server thread/INFO]: [ClearLag] Performance Warnings are enabled.
+[10:36:02] [Server thread/WARN]: [ClearLag] PlaceholderAPI not found! ClearLag placeholders will not work.
+[10:36:02] [Server thread/INFO]: [ClearLag] ClearLag has been successfully enabled!
+[10:36:02] [Server thread/INFO]: Running delayed init tasks
+[10:36:02] [Server thread/INFO]: [Essentials] Essentials found a compatible payment resolution method: Vault Compatibility Layer (v1.5.4)!
+[10:36:02] [Craft Scheduler Thread - 1 - ViaVersion/INFO]: [ViaVersion] Finished mapping loading, shutting down loader executor.
+[10:36:02] [Craft Scheduler Thread - 0 - Essentials/INFO]: [Essentials] Fetching version information...
+[10:36:02] [Server thread/INFO]: [Citizens] Loaded 0 NPCs.
+[10:36:02] [Server thread/INFO]: [gg.playit.minecraft.PlayitPipelineInjector] injected playit header decoder into server channel: [id: 0x5a3cf620, L:/0.0.0.0:25565]
+[10:36:02] [Server thread/INFO]: [gg.playit.minecraft.PlayitBukkit] playit header decoder injected into server pipeline
+[10:36:02] [Server thread/INFO]: There is a new version available. (1.6)
+[10:36:02] [Server thread/INFO]: You can download it at:  https://www.spigotmc.org/resources/%E2%AD%90vault-2-0-economy-plugins-1-8-1-21-x-%E2%9C%85.129605/
+[10:36:02] [Server thread/INFO]: Done (15.703s)! For help, type "help"
+[10:36:02] [Server thread/INFO]: Timings Reset
+[10:36:02] [Craft Scheduler Thread - 6 - ClearLag/INFO]: [ClearLag] You are running the latest version (1.7.7.1)
+[10:36:02] [Thread-17/INFO]: [gg.playit.minecraft.PlayitKeysSetup] secret verified, ready to connect
+[10:36:02] [Thread-17/INFO]: [gg.playit.minecraft.PlayitManager] keys setup complete, ready to connect
+[10:36:02] [Server thread/INFO]: [ViaVersion] You are running a development version of the plugin, please report any bugs to GitHub.
+[10:36:02] [Thread-17/INFO]: [gg.playit.minecraft.PlayitManager] failed to connect, retrying
+[10:36:02] [Thread-17/WARN]: Exception in thread "Thread-17" java.nio.channels.UnsupportedAddressTypeException
+[10:36:02] [Thread-17/WARN]: 	at java.base/sun.nio.ch.Net.checkAddress(Net.java:149)
+[10:36:02] [Thread-17/WARN]: 	at java.base/sun.nio.ch.DatagramChannelImpl.send(DatagramChannelImpl.java:850)
+[10:36:02] [Thread-17/WARN]: 	at java.base/sun.nio.ch.DatagramChannelImpl.blockingSend(DatagramChannelImpl.java:952)
+[10:36:02] [Thread-17/WARN]: 	at java.base/sun.nio.ch.DatagramSocketAdaptor.send(DatagramSocketAdaptor.java:193)
+[10:36:02] [Thread-17/WARN]: 	at java.base/java.net.DatagramSocket.send(DatagramSocket.java:662)
+[10:36:02] [Thread-17/WARN]: 	at playit-minecraft-plugin.jar//gg.playit.control.ChannelSetup$FindSuitableChannel.findChannel(ChannelSetup.java:107)
+[10:36:02] [Thread-17/WARN]: 	at playit-minecraft-plugin.jar//gg.playit.control.PlayitControlChannel.setup(PlayitControlChannel.java:48)
+[10:36:02] [Thread-17/WARN]: 	at playit-minecraft-plugin.jar//gg.playit.minecraft.PlayitManager.run(PlayitManager.java:200)
+[10:36:02] [Thread-17/WARN]: 	at java.base/java.lang.Thread.run(Thread.java:1583)
+[10:36:03] [Craft Scheduler Thread - 0 - Essentials/WARN]: [Essentials] You're 212 EssentialsX dev build(s) out of date!
+[10:36:03] [Craft Scheduler Thread - 0 - Essentials/WARN]: [Essentials] Download it here: https://essentialsx.net/downloads.html
+[10:36:03] [User Authenticator #0/INFO]: UUID of player Abhayop0012 is b4c678be-fc43-3927-a5f8-4af3ef30b0d1
+[10:36:03] [Server thread/INFO]: [DonutShop] Player Abhayop0012 assigned IP: 55.141.39.199
+[10:36:03] [Server thread/INFO]: Abhayop0012 joined the game
+[10:36:03] [Server thread/INFO]: Abhayop0012[/127.15.105.205:58161] logged in with entity id 13 at ([world]4.896295763752187, 99.0, -47.55892601041982)
+[10:36:24] [Server thread/INFO]: Abhayop0012 issued server command: /shop
+[10:36:24] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:26] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:26] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:27] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:28] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:28] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:29] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:29] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:29] [Server thread/ERROR]: Could not pass event InventoryClickEvent to DonutShop v1.8
+java.lang.IncompatibleClassChangeError: Found class org.bukkit.inventory.InventoryView, but interface was expected
+	at org.gaminghuzai.donutshop.listeners.InventoryClickListener.onInventoryClick(InventoryClickListener.java:31) ~[DonutShop (3).jar:?]
+	at com.destroystokyo.paper.event.executor.asm.generated.GeneratedEventExecutor298.execute(Unknown Source) ~[?:?]
+	at org.bukkit.plugin.EventExecutor$2.execute(EventExecutor.java:77) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at co.aikar.timings.TimedEventExecutor.execute(TimedEventExecutor.java:81) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:git-Paper-499]
+	at org.bukkit.plugin.RegisteredListener.callEvent(RegisteredListener.java:70) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at io.papermc.paper.plugin.manager.PaperEventManager.callEvent(PaperEventManager.java:54) ~[paper-1.20.4.jar:git-Paper-499]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.callEvent(PaperPluginManagerImpl.java:126) ~[paper-1.20.4.jar:git-Paper-499]
+	at org.bukkit.plugin.SimplePluginManager.callEvent(SimplePluginManager.java:615) ~[paper-api-1.20.4-R0.1-SNAPSHOT.jar:?]
+	at net.minecraft.server.network.ServerGamePacketListenerImpl.handleContainerClick(ServerGamePacketListenerImpl.java:3119) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:58) ~[?:?]
+	at net.minecraft.network.protocol.game.ServerboundContainerClickPacket.handle(ServerboundContainerClickPacket.java:25) ~[?:?]
+	at net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:54) ~[?:?]
+	at net.minecraft.server.TickTask.run(TickTask.java:18) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:149) ~[?:?]
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[?:?]
+	at net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:1465) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.d(MinecraftServer.java:194) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:123) ~[?:?]
+	at net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:1442) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:1365) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:133) ~[?:?]
+	at net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:1343) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1232) ~[paper-1.20.4.jar:git-Paper-499]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:319) ~[paper-1.20.4.jar:git-Paper-499]
+	at java.lang.Thread.run(Thread.java:1583) ~[?:?]
+[10:36:47] [Server thread/INFO]: Abhayop0012 issued server command: /npc list
+[10:37:12] [Server thread/INFO]: Abhayop0012 lost connection: Disconnected
+[10:37:12] [Server thread/INFO]: Abhayop0012 left the game
+[10:58:28] [Server thread/INFO]: Stopping the server
+[10:58:28] [Server thread/INFO]: Stopping server
+[10:58:28] [Server thread/INFO]: [ClearLag] Disabling ClearLag v1.7.7.1
+[10:58:28] [Server thread/INFO]: [ClearLag] ClearLag has been disabled!
+[10:58:28] [Server thread/INFO]: [playit-gg] Disabling playit-gg v0.2.0
+[10:58:28] [Server thread/INFO]: [DonutShop] Disabling DonutShop v1.8
+[10:58:28] [Server thread/INFO]: [DonutShop] DonutShop v1.8 has been disabled!
+[10:58:28] [Server thread/INFO]: [DonutRTP] Disabling DonutRTP v1.3
+[10:58:28] [Server thread/INFO]: [DonutRTP] DonutRTP has been disabled!
+[10:58:28] [Server thread/INFO]: [SkinsRestorer] Disabling SkinsRestorer v15.12.0
+[10:58:28] [Server thread/INFO]: [TAB] Disabling TAB v5.5.0
+[10:58:28] [Server thread/INFO]: [TAB] Disabled in 1ms
+[10:58:28] [Server thread/INFO]: [EssentialsSpawn] Disabling EssentialsSpawn v2.21.0-dev+151-f2af952
+[10:58:28] [Server thread/INFO]: [Citizens] Disabling Citizens v2.0.33-SNAPSHOT (build 3382)
+[10:58:28] [Server thread/INFO]: [ViaBackwards] Disabling ViaBackwards v5.9.2-SNAPSHOT
+[10:58:28] [Server thread/INFO]: [Multiverse-Core] Disabling Multiverse-Core v4.3.14
+[10:58:28] [Server thread/INFO]: [Essentials] Disabling Essentials v2.21.0-dev+151-f2af952
+[10:58:28] [Server thread/INFO]: [WorldGuard] Disabling WorldGuard v7.0.9+5934e49
+[10:58:28] [Server thread/INFO]: [WorldGuard] Shutting down executor and cancelling any pending tasks...
+[10:58:28] [Server thread/INFO]: [WorldEdit] Disabling WorldEdit v7.3.10-beta-01+cb9fd58
+[10:58:28] [Server thread/INFO]: Unregistering com.sk89q.worldedit.bukkit.BukkitServerInterface from WorldEdit
+[10:58:28] [Server thread/INFO]: [Vault] Disabling Vault v1.5.4
+[10:58:28] [Server thread/INFO]: [Vault] Vault (internal economy) disabled.
+[10:58:28] [Server thread/INFO]: [LuckPerms] Disabling LuckPerms v5.5.17
+[10:58:28] [Server thread/INFO]: [LuckPerms] Starting shutdown process...
+[10:58:28] [Server thread/INFO]: [LuckPerms] Closing storage...
+[10:58:28] [Server thread/INFO]: [LuckPerms] Goodbye!
+[10:58:28] [Server thread/INFO]: [ViaVersion] Disabling ViaVersion v5.9.2-SNAPSHOT
+[10:58:28] [Server thread/INFO]: [ViaVersion] ViaVersion has been disabled; uninjected the platform and shut down the scheduler.
+[10:58:28] [Server thread/INFO]: Saving players
+[10:58:28] [Server thread/INFO]: Saving worlds
+[10:58:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'world' in 0.00s
+[10:58:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:58:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saved 0 block chunks, 2 entity chunks, 0 poi chunks in world 'world_nether' in 0.00s
+[10:58:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:58:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[10:58:28] [Server thread/INFO]: [ChunkHolderManager] Saved 0 block chunks, 10 entity chunks, 0 poi chunks in world 'world_the_end' in 0.00s
+[10:58:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:58:28] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[10:58:28] [Server thread/INFO]: Flushing Chunk IO
+[10:58:28] [Server thread/INFO]: Closing Thread Pool
+[10:58:28] [Server thread/INFO]: Closing Server

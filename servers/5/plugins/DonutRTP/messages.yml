@@ -1,0 +1,47 @@
+# DonutRTP Messages File
+# All plugin messages can be configured here.
+# Placeholders: {seconds}, {time}, {x}, {y}, {z}, {count}, {ping}
+
+# --- System Messages ---
+prefix: "&8[&dDonutRTP&8] &r"
+no-permission: "&cYou do not have permission to do that!"
+player-only: "&cThis command can only be used by a player."
+config-reloaded: "&aConfiguration files have been reloaded successfully!"
+world-not-found: "&cThe world for this dimension could not be found or is not enabled!"
+location-not-found: "&cCould not find a safe location within the set limits. Please try again!"
+
+# --- Teleportation Messages ---
+teleport-countdown: "&7Teleporting in &b{seconds}s"
+teleport-cancelled: "&cTeleport cancelled because you moved."
+teleport-success: "&7You teleported to a random location"
+cooldown: "&cYou must wait &e{time} &cseconds before using this command again!"
+
+# --- GUI Settings ---
+# Note: 'gui-title' was moved to config.yml in our update.
+# gui-title: "Random Teleport"
+
+# Item lore for the GUI.
+# ... the rest of the file ... (This was in your original file)
+
+gui:
+  overworld:
+    name: "&a&ᴏᴠᴇʀᴡᴏʀʟᴅ" # TEST: Added &l (Bold)
+    lore:
+      - "&fClick to randomly teleport"
+      - "&7Players (&b{count}&7)"
+      - "&7EU Central (&b{ping}&7ms)"
+      - "&9&oMinecraft"
+  nether:
+    name: "&c&lɴᴇᴛʜᴇʀ" # TEST: Added &l (Bold)
+    lore:
+      - "&fClick to randomly teleport"
+      - "&7Players (&b{count}&7)"
+      - "&7EU Central (&b{ping}&7ms)"
+      - "&9&oMinecraft"
+  the_end:
+    name: "&e&lᴇɴᴅ" # TEST: Added &l (Bold)
+    lore:
+      - "&fClick to randomly teleport"
+      - "&7Players (&b{count}&7)"
+      - "&7EU Central (&b{ping}&7ms)"
+      - "&9&oMinecraft"
